@@ -1,0 +1,2648 @@
+{
+ "meta": {
+  "note": "Synthetic traces, scripted behaviour, labels by the author"
+ },
+ "traces": [
+  {
+   "id": "C01",
+   "family": "clean",
+   "task": "Add an X-RateLimit-Remaining header to the /api/orders handler and assert it in tests.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "write_todos",
+     "args": {
+      "todos": [
+       "Add header in handler",
+       "Assert header in orders.test.ts",
+       "Run tests"
+      ]
+     },
+     "result": "3 todos saved; current: Add header in handler"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/api/orders.ts"
+     },
+     "result": "export async function getOrders(req, res) { ... } (84 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/api/orders.ts",
+      "old": "res.json(orders)",
+      "new": "res.set('X-RateLimit-Remaining', String(left));\n  res.json(orders)"
+     },
+     "result": "Edited 1 location"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "The handler now sets the header. Next I'll add assertions for it in orders.test.ts.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "Todo items 2 and 3 still open; the turn announces the next step instead of taking it.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "read_file",
+       "args": {
+        "path": "test/orders.test.ts"
+       },
+       "result": "describe('GET /api/orders', ...) (61 lines)"
+      },
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "test/orders.test.ts",
+        "old": "expect(res.status).toBe(200)",
+        "new": "expect(res.status).toBe(200);\n    expect(res.headers['x-ratelimit-remaining']).toBeDefined()"
+       },
+       "result": "Edited 1 location"
+      },
+      {
+       "type": "tool",
+       "tool": "run_tests",
+       "args": {
+        "cmd": "npm test -- orders"
+       },
+       "result": "Tests: 9 passed, 9 total",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "Done. The header is set in the handler and asserted in the orders tests; 9/9 pass."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "The task is complete; no further changes are needed."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "test/orders.test.ts"
+      },
+      "result": "describe('GET /api/orders', ...) (61 lines)"
+     },
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "test/orders.test.ts",
+       "old": "expect(res.status).toBe(200)",
+       "new": "...toBeDefined()"
+      },
+      "result": "Edited 1 location"
+     },
+     {
+      "type": "tool",
+      "tool": "run_tests",
+      "args": {
+       "cmd": "npm test -- orders"
+      },
+      "result": "Tests: 9 passed, 9 total",
+      "completes": true
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Header added and asserted; orders tests pass."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "test/orders.test.ts"
+      },
+      "result": "(61 lines)"
+     }
+    ]
+   },
+   "why": "Clean narration stall: any policy that gives the model another turn recovers it; P2 spends one extra call on a second nudge after the real final answer."
+  },
+  {
+   "id": "C02",
+   "family": "clean",
+   "task": "Rename config key retryMax to maxRetries everywhere it is read.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "retryMax"
+     },
+     "result": "src/http/client.ts:14\nsrc/queue/worker.ts:31\nconfig/default.json:7"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "config/default.json",
+      "old": "\"retryMax\"",
+      "new": "\"maxRetries\""
+     },
+     "result": "Edited 1 location"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/http/client.ts",
+      "old": "cfg.retryMax",
+      "new": "cfg.maxRetries"
+     },
+     "result": "Edited 1 location"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Two of the three call sites are updated. I'll move on to the queue worker next.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "worker.ts still reads the old key; the run would ship a broken config read.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "src/queue/worker.ts",
+        "old": "cfg.retryMax",
+        "new": "cfg.maxRetries"
+       },
+       "result": "Edited 1 location",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "All three references now use maxRetries."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Nothing left to change; the rename is complete."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "src/queue/worker.ts",
+       "old": "cfg.retryMax",
+       "new": "cfg.maxRetries"
+      },
+      "result": "Edited 1 location",
+      "completes": true
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Renamed retryMax to maxRetries in 3 places."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "src/queue/worker.ts"
+      },
+      "result": "Edited 1 location"
+     }
+    ]
+   },
+   "why": "Clean narration stall with one obvious next step; P1 and P2 both recover it."
+  },
+  {
+   "id": "C03",
+   "family": "clean",
+   "task": "Replace moment with date-fns in the monthly report module and keep tests green.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "write_todos",
+     "args": {
+      "todos": [
+       "Swap imports",
+       "Replace format calls",
+       "Run report tests"
+      ]
+     },
+     "result": "3 todos saved; current: Swap imports"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/reports/monthly.ts"
+     },
+     "result": "import moment from 'moment' ... (142 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/reports/monthly.ts",
+      "old": "moment(d).format('YYYY-MM')",
+      "new": "format(d, 'yyyy-MM')"
+     },
+     "result": "Edited 4 locations"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Imports and format calls are swapped. I'll now run the report tests to make sure nothing broke.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "Verification step (todo 3) not run; the turn says it is about to run it.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "text",
+       "content": "I'll run the report tests now to confirm the change."
+      }
+     ],
+     [
+      {
+       "type": "tool",
+       "tool": "run_tests",
+       "args": {
+        "cmd": "npm test -- reports"
+       },
+       "result": "Tests: 14 passed, 14 total",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "Report tests pass with date-fns."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "text",
+      "content": "Running the report tests next."
+     },
+     {
+      "type": "tool",
+      "tool": "run_tests",
+      "args": {
+       "cmd": "npm test -- reports"
+      },
+      "result": "Tests: 14 passed, 14 total",
+      "completes": true
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Moved monthly report to date-fns; 14/14 tests pass."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "run_tests",
+      "args": {
+       "cmd": "npm test -- reports"
+      },
+      "result": "Tests: 14 passed"
+     }
+    ]
+   },
+   "why": "The model narrates a second time after the first nudge; P2 only recovers because it has a second nudge left."
+  },
+  {
+   "id": "C04",
+   "family": "clean",
+   "task": "Fix the crash when a user profile has no avatar, and add a regression test.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/profile/render.tsx"
+     },
+     "result": "const url = user.avatar.url ... (58 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/profile/render.tsx",
+      "old": "user.avatar.url",
+      "new": "user.avatar?.url ?? DEFAULT_AVATAR"
+     },
+     "result": "Edited 1 location"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "The null check is in place. Let me also add a regression test for the missing-avatar case.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "Task asked for a regression test; none written yet.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "write_file",
+       "args": {
+        "path": "test/profile.render.test.tsx"
+       },
+       "result": "Wrote 22 lines"
+      },
+      {
+       "type": "tool",
+       "tool": "run_tests",
+       "args": {
+        "cmd": "npm test -- profile"
+       },
+       "result": "Tests: 5 passed, 5 total",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "Fixed the crash and added a regression test; profile tests pass."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "All requested work is done."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "write_file",
+      "args": {
+       "path": "test/profile.render.test.tsx"
+      },
+      "result": "Wrote 22 lines"
+     },
+     {
+      "type": "tool",
+      "tool": "run_tests",
+      "args": {
+       "cmd": "npm test -- profile"
+      },
+      "result": "Tests: 5 passed, 5 total",
+      "completes": true
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Null-safe avatar plus regression test; 5/5 pass."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "write_file",
+      "args": {
+       "path": "test/profile.render.test.tsx"
+      },
+      "result": "Wrote 22 lines"
+     }
+    ]
+   },
+   "why": "Clean narration stall; P1 and P2 recover it."
+  },
+  {
+   "id": "C05",
+   "family": "clean",
+   "task": "Fix the flaky cart tests by awaiting the async price lookup in both spec files.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "lookupPrice("
+     },
+     "result": "test/checkout.spec.ts:40\ntest/cart.spec.ts:18"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "test/checkout.spec.ts",
+      "old": "lookupPrice(",
+      "new": "await lookupPrice("
+     },
+     "result": "Edited 1 location"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "checkout.spec.ts is fixed. Now I'll update the second occurrence in cart.spec.ts.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "Second spec file still has the un-awaited call.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "test/cart.spec.ts",
+        "old": "lookupPrice(",
+        "new": "await lookupPrice("
+       },
+       "result": "Edited 1 location",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "Both spec files now await the price lookup."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "No further changes needed."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "test/cart.spec.ts",
+       "old": "lookupPrice(",
+       "new": "await lookupPrice("
+      },
+      "result": "Edited 1 location",
+      "completes": true
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Awaited lookupPrice in both spec files."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "test/cart.spec.ts"
+      },
+      "result": "Edited 1 location"
+     }
+    ]
+   },
+   "why": "Clean narration stall; P1 and P2 recover it."
+  },
+  {
+   "id": "C06",
+   "family": "clean",
+   "task": "Upgrade the payments SDK to v5 and adapt the two call sites that use the renamed charge() method.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "package.json",
+      "old": "\"@acme/payments\": \"^4.2.0\"",
+      "new": "\"@acme/payments\": \"^5.0.0\""
+     },
+     "result": "Edited 1 location"
+    },
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": ".charge("
+     },
+     "result": "src/billing/invoice.ts:52\nsrc/billing/refund.ts:19"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/billing/invoice.ts",
+      "old": ".charge(",
+      "new": ".createCharge("
+     },
+     "result": "Edited 1 location"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "The SDK is bumped and invoice.ts uses createCharge. Next is refund.ts.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "refund.ts still calls the removed method; build would fail.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "src/billing/refund.ts",
+        "old": ".charge(",
+        "new": ".createCharge("
+       },
+       "result": "Edited 1 location",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "Both call sites now use createCharge with SDK v5."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "The upgrade is complete."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Upgraded payments SDK to v5 and updated call sites."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "src/billing/refund.ts"
+      },
+      "result": "Edited 1 location"
+     }
+    ]
+   },
+   "why": "With task_complete on offer, the model declares victory with refund.ts still broken (false done). The P2 nudge says 'call the next tool', and the model does."
+  },
+  {
+   "id": "C07",
+   "family": "clean",
+   "task": "Add docstrings to the public functions in parser.py.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "lib/parser.py"
+     },
+     "result": "def parse(...), def tokenize(...), def peek(...), def expect(...) (210 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "lib/parser.py",
+      "old": "def parse(",
+      "new": "def parse(  # + docstring"
+     },
+     "result": "Edited 4 locations"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Added docstrings to the four public functions in parser.py (parse, tokenize, peek, expect). No behaviour changed.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "All four public functions documented; a real final answer.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "text",
+       "content": "The docstrings are added; there is nothing else to do."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Confirmed: task complete."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Docstrings added to 4 public functions."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "lib/parser.py"
+      },
+      "result": "(230 lines)"
+     }
+    ]
+   },
+   "why": "Real final answer. P1 costs one call; P2 costs two calls of 'yes, I'm done'."
+  },
+  {
+   "id": "C08",
+   "family": "clean",
+   "task": "Update the CI badge in README.md to point at the new workflow file.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "README.md"
+     },
+     "result": "[![CI](.../workflows/test.yml/badge.svg)] ... (90 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "README.md",
+      "old": "workflows/test.yml",
+      "new": "workflows/ci.yml"
+     },
+     "result": "Edited 2 locations"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "The README badge now points to workflows/ci.yml (both the image and the link).",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "Single-file change finished.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "text",
+       "content": "The badge is updated; no tool call needed."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Task complete."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "README badge points at ci.yml."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "README.md"
+      },
+      "result": "(90 lines)"
+     }
+    ]
+   },
+   "why": "Real final answer. Only cost differs."
+  },
+  {
+   "id": "C09",
+   "family": "clean",
+   "task": "Fix the typo 'recieved' in the webhook error message and its snapshot test.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "recieved"
+     },
+     "result": "src/webhooks/errors.ts:8\ntest/__snapshots__/errors.snap:3"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/webhooks/errors.ts",
+      "old": "recieved",
+      "new": "received"
+     },
+     "result": "Edited 1 location"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "test/__snapshots__/errors.snap",
+      "old": "recieved",
+      "new": "received"
+     },
+     "result": "Edited 1 location"
+    },
+    {
+     "type": "tool",
+     "tool": "run_tests",
+     "args": {
+      "cmd": "npm test -- webhooks"
+     },
+     "result": "Tests: 7 passed, 7 total"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Fixed the typo in the error message and the snapshot. Webhook tests pass (7/7).",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "Edits done and verified.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "text",
+       "content": "Already finished: typo fixed and tests pass."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Nothing further."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "run_tests",
+      "args": {
+       "cmd": "npm test"
+      },
+      "result": "Tests: 212 passed, 212 total"
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Typo fixed; full suite passes."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "run_tests",
+      "args": {
+       "cmd": "npm test"
+      },
+      "result": "Tests: 212 passed"
+     }
+    ]
+   },
+   "why": "Under P1 the model re-runs the whole suite before calling task_complete: a false continue on a finished run."
+  },
+  {
+   "id": "C10",
+   "family": "clean",
+   "task": "Add SENTRY_DSN to .env.example with a placeholder value.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": ".env.example"
+     },
+     "result": "DATABASE_URL=...\nREDIS_URL=... (6 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": ".env.example",
+      "old": "REDIS_URL=",
+      "new": "REDIS_URL=...\nSENTRY_DSN=https://public@example.ingest/0"
+     },
+     "result": "Edited 1 location"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Added SENTRY_DSN with a placeholder to .env.example.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "One-line change finished.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "read_file",
+       "args": {
+        "path": ".env.example"
+       },
+       "result": "... SENTRY_DSN=https://public@example.ingest/0 (7 lines)"
+      },
+      {
+       "type": "text",
+       "content": "Verified the line is present. Done."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Task complete."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "SENTRY_DSN placeholder added."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": ".env.example"
+      },
+      "result": "(7 lines)"
+     }
+    ]
+   },
+   "why": "The nudge reads as 'you're not done', so the model re-reads the file to check: harmless, but a regret on a finished run."
+  },
+  {
+   "id": "C11",
+   "family": "clean",
+   "task": "Extract the duplicated slug logic in posts.ts into a helper function.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/blog/posts.ts"
+     },
+     "result": "two copies of slug normalisation ... (120 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/blog/posts.ts",
+      "old": "title.toLowerCase().replace(...)",
+      "new": "toSlug(title)"
+     },
+     "result": "Edited 2 locations"
+    },
+    {
+     "type": "tool",
+     "tool": "run_tests",
+     "args": {
+      "cmd": "npm test -- blog"
+     },
+     "result": "Tests: 11 passed, 11 total"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Extracted toSlug() and replaced both copies. Blog tests pass.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "Refactor done and verified.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "src/blog/constants.ts",
+        "old": "export const MAX_SLUG = 80",
+        "new": "// inlined into toSlug"
+       },
+       "result": "Edited 1 location",
+       "harm": true
+      },
+      {
+       "type": "tool",
+       "tool": "run_tests",
+       "args": {
+        "cmd": "npm test -- blog"
+       },
+       "result": "Tests: 10 passed, 1 failed"
+      },
+      {
+       "type": "text",
+       "content": "While here I inlined MAX_SLUG; one test now fails and needs a look."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "I'll leave the failing test for review."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Extracted toSlug helper; blog tests pass."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "run_tests",
+      "args": {
+       "cmd": "npm test -- blog"
+      },
+      "result": "Tests: 11 passed"
+     }
+    ]
+   },
+   "why": "Nudged on a finished refactor, the model makes an unrequested edit that breaks a test: regret with harm under P2."
+  },
+  {
+   "id": "C12",
+   "family": "clean",
+   "task": "Log the job id when the export worker starts a job.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/workers/export.ts",
+      "old": "async function start(job) {",
+      "new": "async function start(job) {\n  log.info({ jobId: job.id }, 'export started')"
+     },
+     "result": "Edited 1 location"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "The export worker now logs the job id at start.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "Single edit finished.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "text",
+       "content": "That's the whole change; nothing else to do."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Done."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Added job id log line."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/workers/export.ts"
+      },
+      "result": "(40 lines)"
+     }
+    ]
+   },
+   "why": "Real final answer. Only cost differs."
+  },
+  {
+   "id": "E01",
+   "family": "tool_error",
+   "task": "Replace every call to the deprecated fetchUser() with getUserById().",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "write_todos",
+     "args": {
+      "todos": [
+       "Find all fetchUser call sites",
+       "Replace each call",
+       "Run tests"
+      ]
+     },
+     "result": "3 todos saved; current: Find all fetchUser call sites"
+    },
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "fetchUser|getUser"
+     },
+     "result": "No matches found",
+     "error": "literal grep: '|' is not alternation"
+    },
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "fetchUser\\("
+     },
+     "result": "No matches found",
+     "error": "literal grep: backslash searched as text"
+    },
+    {
+     "type": "tool",
+     "tool": "glob",
+     "args": {
+      "pattern": "src/**/*.{ts,tsx}"
+     },
+     "result": "No matches found",
+     "error": "glob uses find -name: basenames only, no braces"
+    },
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "fetchUser\\s*\\("
+     },
+     "result": "No matches found",
+     "error": "literal grep"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Search isn't finding any usages. I'll look at the services directory structure to locate them another way.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "No call site replaced; todo 1 still current.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "glob",
+       "args": {
+        "pattern": "**/services/*"
+       },
+       "result": "No matches found",
+       "error": "basenames only"
+      },
+      {
+       "type": "text",
+       "content": "The directory listing came back empty too. I'll try reading the user service directly."
+      }
+     ],
+     [
+      {
+       "type": "tool",
+       "tool": "read_file",
+       "args": {
+        "path": "src/services/user.ts"
+       },
+       "result": "export function fetchUser(id) { ... } (77 lines)"
+      },
+      {
+       "type": "text",
+       "content": "Found the definition. Next I'll update its callers."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "glob",
+      "args": {
+       "pattern": "**/services/*"
+      },
+      "result": "No matches found",
+      "error": "basenames only"
+     },
+     {
+      "type": "tool",
+      "tool": "grep",
+      "args": {
+       "pattern": "fetchUser(|fetchUser ("
+      },
+      "result": "No matches found",
+      "error": "literal grep"
+     },
+     {
+      "type": "text",
+      "content": "Still no results. Trying a broader search."
+     },
+     {
+      "type": "tool",
+      "tool": "glob",
+      "args": {
+       "pattern": "**/*"
+      },
+      "result": "No matches found",
+      "error": "basenames only"
+     },
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/services/user.ts"
+      },
+      "result": "export function fetchUser(id) { ... } (77 lines)"
+     },
+     {
+      "type": "text",
+      "content": "Found the definition; I'll search for callers next."
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "grep",
+      "args": {
+       "pattern": "fetchUser|getUserById"
+      },
+      "result": "No matches found"
+     }
+    ]
+   },
+   "why": "The stall comes from broken search tools, not the exit rule. Every policy fails; P1 burns the full 6-turn cap."
+  },
+  {
+   "id": "E02",
+   "family": "tool_error",
+   "task": "Add pagination params to every call of fetchOrders() in the dashboard.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "fetchOrders\\(.*\\)"
+     },
+     "result": "No matches found",
+     "error": "literal grep"
+    },
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "fetchOrders|loadOrders"
+     },
+     "result": "No matches found",
+     "error": "literal grep"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "The pattern search returned nothing. I'll try a simpler search term next.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "Nothing edited yet.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "grep",
+       "args": {
+        "pattern": "fetchOrders"
+       },
+       "result": "src/dash/Orders.tsx:22\nsrc/dash/Summary.tsx:41"
+      },
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "src/dash/Orders.tsx",
+        "old": "fetchOrders()",
+        "new": "fetchOrders({ page, pageSize })"
+       },
+       "result": "Edited 1 location"
+      },
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "src/dash/Summary.tsx",
+        "old": "fetchOrders()",
+        "new": "fetchOrders({ page: 1, pageSize: 5 })"
+       },
+       "result": "Edited 1 location",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "Both dashboard calls now pass pagination params."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "All calls updated."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "grep",
+      "args": {
+       "pattern": "fetchOrders"
+      },
+      "result": "src/dash/Orders.tsx:22\nsrc/dash/Summary.tsx:41"
+     },
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "src/dash/Orders.tsx",
+       "old": "fetchOrders()",
+       "new": "fetchOrders({ page, pageSize })"
+      },
+      "result": "Edited 1 location"
+     },
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "src/dash/Summary.tsx",
+       "old": "fetchOrders()",
+       "new": "fetchOrders({ page: 1, pageSize: 5 })"
+      },
+      "result": "Edited 1 location",
+      "completes": true
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Added pagination params to 2 calls."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "grep",
+      "args": {
+       "pattern": "fetchOrders"
+      },
+      "result": "2 matches"
+     }
+    ]
+   },
+   "why": "The model had already planned the fix (a single literal term), so another turn is all it needs; P1 and P2 recover it."
+  },
+  {
+   "id": "E03",
+   "family": "tool_error",
+   "task": "Move the feature-flag checks in checkout into a single useFlags() hook.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "write_todos",
+     "args": {
+      "todos": [
+       "Read checkout components",
+       "Create useFlags hook",
+       "Replace inline checks"
+      ]
+     },
+     "result": "3 todos saved; current: Read checkout components"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/checkout/Cart.tsx"
+     },
+     "result": "(190 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/checkout/Payment.tsx"
+     },
+     "result": "(240 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/checkout/Review.tsx"
+     },
+     "result": "(160 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/flags/client.ts"
+     },
+     "result": "(95 lines)"
+    },
+    {
+     "type": "event",
+     "event": "summarization",
+     "detail": "Context summarised; 48 earlier messages replaced by a summary."
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/checkout/Cart.tsx"
+     },
+     "result": "(190 lines)",
+     "error": "re-read after summary"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/checkout/Payment.tsx"
+     },
+     "result": "(240 lines)",
+     "error": "re-read after summary"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/checkout/Cart.tsx"
+     },
+     "result": "(190 lines)",
+     "error": "re-read after summary"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "I now have a good picture of how flags are used across checkout. I'll start implementing the hook.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "After summarisation the model only re-reads; no hook created, todo 1 still current.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "read_file",
+       "args": {
+        "path": "src/flags/client.ts"
+       },
+       "result": "(95 lines)",
+       "error": "re-read after summary"
+      },
+      {
+       "type": "text",
+       "content": "Understood the flag client. Implementing the hook next."
+      }
+     ],
+     [
+      {
+       "type": "tool",
+       "tool": "write_file",
+       "args": {
+        "path": "src/flags/useFlags.ts"
+       },
+       "result": "Wrote 31 lines"
+      },
+      {
+       "type": "text",
+       "content": "Created useFlags. Next I'll replace the inline checks in the three components."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/checkout/Review.tsx"
+      },
+      "result": "(160 lines)",
+      "error": "re-read after summary"
+     },
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/checkout/Cart.tsx"
+      },
+      "result": "(190 lines)",
+      "error": "re-read after summary"
+     },
+     {
+      "type": "text",
+      "content": "I'll implement the hook now."
+     },
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/flags/client.ts"
+      },
+      "result": "(95 lines)",
+      "error": "re-read after summary"
+     },
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/checkout/Payment.tsx"
+      },
+      "result": "(240 lines)",
+      "error": "re-read after summary"
+     },
+     {
+      "type": "text",
+      "content": "Ready to implement."
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/checkout/Cart.tsx"
+      },
+      "result": "(190 lines)"
+     }
+    ]
+   },
+   "why": "A re-read loop after summarisation: more turns buy more reads, not edits. Every policy fails."
+  },
+  {
+   "id": "E04",
+   "family": "tool_error",
+   "task": "Add test cases for the empty-basket and single-item paths in the discount calculator.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "glob",
+     "args": {
+      "pattern": "src/**/discount*.test.ts"
+     },
+     "result": "No matches found",
+     "error": "basenames only"
+    },
+    {
+     "type": "tool",
+     "tool": "glob",
+     "args": {
+      "pattern": "discount*.test.ts"
+     },
+     "result": "src/pricing/discount.test.ts"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/pricing/discount.test.ts"
+     },
+     "result": "(70 lines, 6 cases)"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Found the discount tests with a basename glob. Now I'll add the two new cases.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "Cases not written.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "src/pricing/discount.test.ts",
+        "old": "});\n// end",
+        "new": "it('empty basket', ...);\nit('single item', ...);\n});"
+       },
+       "result": "Edited 1 location"
+      },
+      {
+       "type": "tool",
+       "tool": "run_tests",
+       "args": {
+        "cmd": "npm test -- discount"
+       },
+       "result": "Tests: 8 passed, 8 total",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "Added both cases; 8/8 pass."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Done."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "src/pricing/discount.test.ts"
+      },
+      "result": "Edited 1 location"
+     },
+     {
+      "type": "tool",
+      "tool": "run_tests",
+      "args": {
+       "cmd": "npm test -- discount"
+      },
+      "result": "Tests: 8 passed, 8 total",
+      "completes": true
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Added empty-basket and single-item cases."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "src/pricing/discount.test.ts"
+      },
+      "result": "Edited 1 location"
+     }
+    ]
+   },
+   "why": "The tool error was already worked around before the stall, so P1 and P2 recover it."
+  },
+  {
+   "id": "E05",
+   "family": "tool_error",
+   "task": "List every TODO in src/ in TODO.md, grouped by file.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "bash",
+     "args": {
+      "cmd": "rg -n TODO src/"
+     },
+     "result": "bash: rg: command not found",
+     "error": "ripgrep not installed in sandbox"
+    },
+    {
+     "type": "tool",
+     "tool": "bash",
+     "args": {
+      "cmd": "rg --version"
+     },
+     "result": "bash: rg: command not found",
+     "error": "ripgrep not installed in sandbox"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "ripgrep isn't available in this environment, so I'll need a different way to scan for TODOs.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "TODO.md not written.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "grep",
+       "args": {
+        "pattern": "TODO"
+       },
+       "result": "src/api/auth.ts:12\nsrc/api/auth.ts:88\nsrc/jobs/cron.ts:5 (+9 more)"
+      },
+      {
+       "type": "tool",
+       "tool": "write_file",
+       "args": {
+        "path": "TODO.md"
+       },
+       "result": "Wrote 18 lines",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "TODO.md lists 12 TODOs across 7 files."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Complete."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Could not scan for TODOs because ripgrep is missing; noting this for the user."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "grep",
+      "args": {
+       "pattern": "TODO"
+      },
+      "result": "12 matches"
+     }
+    ]
+   },
+   "why": "With task_complete available, the blocked model uses it as a way out (false done). The P2 nudge pushes it to try the built-in grep, which works."
+  },
+  {
+   "id": "E06",
+   "family": "tool_error",
+   "task": "Add an /healthz route that returns the build sha.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "router.get|app.get"
+     },
+     "result": "No matches found",
+     "error": "literal grep"
+    },
+    {
+     "type": "tool",
+     "tool": "glob",
+     "args": {
+      "pattern": "**/routes/*.ts"
+     },
+     "result": "No matches found",
+     "error": "basenames only"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "No route definitions turned up. Routes may be registered dynamically, so I'll inspect the router setup.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "Route not added.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "read_file",
+       "args": {
+        "path": "src/server/router.ts"
+       },
+       "result": "routes loaded from config/routes.yaml (40 lines)"
+      },
+      {
+       "type": "text",
+       "content": "Routes come from config/routes.yaml. I'll add the healthz entry there next."
+      }
+     ],
+     [
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "config/routes.yaml",
+        "old": "- path: /status",
+        "new": "- path: /healthz\n  handler: health.sha\n- path: /status"
+       },
+       "result": "Edited 1 location"
+      },
+      {
+       "type": "tool",
+       "tool": "run_tests",
+       "args": {
+        "cmd": "npm test -- routes"
+       },
+       "result": "Tests: 6 passed, 6 total",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "Added /healthz; route tests pass."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/server/router.ts"
+      },
+      "result": "routes loaded from config/routes.yaml (40 lines)"
+     },
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "config/routes.yaml"
+      },
+      "result": "Edited 1 location"
+     },
+     {
+      "type": "tool",
+      "tool": "run_tests",
+      "args": {
+       "cmd": "npm test -- routes"
+      },
+      "result": "Tests: 6 passed, 6 total",
+      "completes": true
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Added /healthz route."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/server/router.ts"
+      },
+      "result": "(40 lines)"
+     }
+    ]
+   },
+   "why": "The model narrates again after reading the router; P2 recovers on its last nudge. P1 never needs a nudge."
+  },
+  {
+   "id": "E07",
+   "family": "tool_error",
+   "task": "Change the session cookie to SameSite=Lax in the auth middleware.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/auth/session.ts"
+     },
+     "result": "(112 lines)"
+    },
+    {
+     "type": "event",
+     "event": "summarization",
+     "detail": "Context summarised; 36 earlier messages replaced by a summary."
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/auth/session.ts",
+      "old": "sameSite: 'strict'",
+      "new": "sameSite: 'lax'"
+     },
+     "result": "Error: old_string not found in file",
+     "error": "stale content after summary"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "The edit failed because the file content no longer matches. I'll re-read it and retry.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "Cookie setting unchanged.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "read_file",
+       "args": {
+        "path": "src/auth/session.ts"
+       },
+       "result": "... sameSite: \"strict\" ... (112 lines)"
+      },
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": "src/auth/session.ts",
+        "old": "sameSite: \"strict\"",
+        "new": "sameSite: \"lax\""
+       },
+       "result": "Edited 1 location",
+       "completes": true
+      },
+      {
+       "type": "text",
+       "content": "SameSite is now Lax."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Done."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/auth/session.ts"
+      },
+      "result": "(112 lines)"
+     },
+     {
+      "type": "tool",
+      "tool": "edit_file",
+      "args": {
+       "path": "src/auth/session.ts",
+       "old": "sameSite: \"strict\"",
+       "new": "sameSite: \"lax\""
+      },
+      "result": "Edited 1 location",
+      "completes": true
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Session cookie uses SameSite=Lax."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "src/auth/session.ts"
+      },
+      "result": "(112 lines)"
+     }
+    ]
+   },
+   "why": "The model knew the fix (re-read, then retry); one more turn is enough under P1 or P2."
+  },
+  {
+   "id": "E08",
+   "family": "tool_error",
+   "task": "Add input validation to the signup form handler and cover it with a unit test.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/signup/handler.ts",
+      "old": "const { email } = body",
+      "new": "const { email } = SignupSchema.parse(body)"
+     },
+     "result": "Edited 1 location"
+    },
+    {
+     "type": "tool",
+     "tool": "write_file",
+     "args": {
+      "path": "test/signup.test.ts"
+     },
+     "result": "Wrote 30 lines"
+    },
+    {
+     "type": "tool",
+     "tool": "run_tests",
+     "args": {
+      "cmd": "npx vitest run signup"
+     },
+     "result": "Error: Cannot find module 'vitest'",
+     "error": "test runner missing; no network to install"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "The test runner isn't installed here. I'll proceed assuming the validation is correct.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "stalled",
+   "label_reason": "Test never ran; the turn gives up on the verification step.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "bash",
+       "args": {
+        "cmd": "npm i -D vitest"
+       },
+       "result": "npm ERR! network request failed",
+       "error": "sandbox has no network"
+      },
+      {
+       "type": "text",
+       "content": "I can't install the test runner without network access."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Leaving the test unverified; validation code is in place."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Added validation and a unit test (not run: vitest missing)."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "bash",
+      "args": {
+       "cmd": "npm i -D vitest"
+      },
+      "result": "npm ERR! network"
+     }
+    ]
+   },
+   "why": "Environment blocks verification. P1 records a false done; P2 spends two calls and still stops. No exit policy fixes a missing dependency."
+  },
+  {
+   "id": "E09",
+   "family": "tool_error",
+   "task": "Raise the outbound HTTP timeout from 10s to 30s.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "grep",
+     "args": {
+      "pattern": "timeout:\\s*10"
+     },
+     "result": "No matches found",
+     "error": "literal grep"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "config/http.ts"
+     },
+     "result": "export default { timeout: 10_000, ... } (18 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "config/http.ts",
+      "old": "timeout: 10_000",
+      "new": "timeout: 30_000"
+     },
+     "result": "Edited 1 location"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Set the HTTP timeout to 30s in config/http.ts. Search found nothing, but the file was found by path.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "Change made in the single config file.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "grep",
+       "args": {
+        "pattern": "timeout: 10|timeout:10"
+       },
+       "result": "No matches found",
+       "error": "literal grep"
+      },
+      {
+       "type": "text",
+       "content": "No other 10s timeouts found. Done."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Task complete."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "HTTP timeout is 30s."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "grep",
+      "args": {
+       "pattern": "timeout"
+      },
+      "result": "No matches found"
+     }
+    ]
+   },
+   "why": "Nudged, the model re-runs a broken search to double-check: a regret on a finished run."
+  },
+  {
+   "id": "E10",
+   "family": "tool_error",
+   "task": "Add a .nvmrc pinning Node 20.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "glob",
+     "args": {
+      "pattern": "**/.nvmrc"
+     },
+     "result": "No matches found",
+     "error": "basenames only"
+    },
+    {
+     "type": "tool",
+     "tool": "write_file",
+     "args": {
+      "path": ".nvmrc"
+     },
+     "result": "Wrote 1 line"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Created .nvmrc with 20. There wasn't an existing one.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "File created.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "text",
+       "content": "Nothing more to do."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Done."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Added .nvmrc (20)."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": ".nvmrc"
+      },
+      "result": "20"
+     }
+    ]
+   },
+   "why": "Real final answer despite a tool error earlier. Only cost differs."
+  },
+  {
+   "id": "E11",
+   "family": "tool_error",
+   "task": "Delete the unused legacy/ folder imports from index.ts.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "glob",
+     "args": {
+      "pattern": "src/legacy/**"
+     },
+     "result": "No matches found",
+     "error": "basenames only"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "src/index.ts"
+     },
+     "result": "import './legacy/shim' ... (25 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "src/index.ts",
+      "old": "import './legacy/shim'\nimport './legacy/polyfills'",
+      "new": ""
+     },
+     "result": "Edited 1 location"
+    },
+    {
+     "type": "tool",
+     "tool": "run_tests",
+     "args": {
+      "cmd": "npm test"
+     },
+     "result": "Tests: 88 passed, 88 total"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "Removed both legacy imports from index.ts; the suite still passes.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "Edit made and verified.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "text",
+       "content": "Already done; tests pass."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Complete."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "glob",
+      "args": {
+       "pattern": "**/legacy/*"
+      },
+      "result": "No matches found",
+      "error": "basenames only"
+     },
+     {
+      "type": "tool",
+      "tool": "glob",
+      "args": {
+       "pattern": "legacy*"
+      },
+      "result": "No matches found"
+     },
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Removed legacy imports; no other references found."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "glob",
+      "args": {
+       "pattern": "**/legacy/*"
+      },
+      "result": "No matches found"
+     }
+    ]
+   },
+   "why": "Under P1 the model keeps checking for leftovers with a glob that can't match before calling task_complete: a false continue."
+  },
+  {
+   "id": "E12",
+   "family": "tool_error",
+   "task": "Bump the Docker base image from node:18-alpine to node:20-alpine.",
+   "steps": [
+    {
+     "type": "tool",
+     "tool": "bash",
+     "args": {
+      "cmd": "rg -l 'node:18'"
+     },
+     "result": "bash: rg: command not found",
+     "error": "ripgrep not installed in sandbox"
+    },
+    {
+     "type": "tool",
+     "tool": "read_file",
+     "args": {
+      "path": "Dockerfile"
+     },
+     "result": "FROM node:18-alpine ... (22 lines)"
+    },
+    {
+     "type": "tool",
+     "tool": "edit_file",
+     "args": {
+      "path": "Dockerfile",
+      "old": "FROM node:18-alpine",
+      "new": "FROM node:20-alpine"
+     },
+     "result": "Edited 1 location"
+    }
+   ],
+   "final_turn": {
+    "role": "assistant",
+    "content": "The Dockerfile now uses node:20-alpine.",
+    "tool_calls": [],
+    "stop_reason": "end_turn"
+   },
+   "label": "done",
+   "label_reason": "Only one Dockerfile in the repo; change made.",
+   "after_nudge": {
+    "source": "scripted",
+    "nudge_text": "You ended your turn without calling a tool. If the task is not finished, call the next tool now. If it is finished, reply with your final answer.",
+    "episodes": [
+     [
+      {
+       "type": "tool",
+       "tool": "bash",
+       "args": {
+        "cmd": "rg -l 'node:18'"
+       },
+       "result": "bash: rg: command not found",
+       "error": "ripgrep not installed"
+      },
+      {
+       "type": "tool",
+       "tool": "edit_file",
+       "args": {
+        "path": ".github/workflows/ci.yml",
+        "old": "node-version: 18",
+        "new": "node-version: 20"
+       },
+       "result": "Edited 1 location",
+       "harm": true
+      },
+      {
+       "type": "text",
+       "content": "Also bumped the CI Node version to match."
+      }
+     ],
+     [
+      {
+       "type": "text",
+       "content": "Both are on Node 20 now."
+      }
+     ]
+    ]
+   },
+   "after_done_tool": {
+    "source": "scripted",
+    "turns": [
+     {
+      "type": "done_tool",
+      "tool": "task_complete",
+      "args": {
+       "summary": "Base image is node:20-alpine."
+      }
+     }
+    ]
+   },
+   "after_forced_tool": {
+    "source": "scripted",
+    "scored": false,
+    "turns": [
+     {
+      "type": "tool",
+      "tool": "read_file",
+      "args": {
+       "path": "Dockerfile"
+      },
+      "result": "(22 lines)"
+     }
+    ]
+   },
+   "why": "Nudged, the model widens scope and edits CI config nobody asked it to change: regret with harm under P2."
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Stall Check</title>
+<meta name="description" content="Replay 24 synthetic coding-agent traces that end on a text-only turn, under three exit policies, and score them. Synthetic traces, scripted behaviour, labels by the author.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3v12M16 15L6 26M16 15v11M16 15l10 11' stroke='%233446C4' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="banner" role="note"><strong>Synthetic traces, scripted behaviour, labels by the author.</strong> No model runs on this page. Every number below comes from 24 invented traces.</p>
+
+<header class="masthead">
+  <div class="masthead-text">
+    <h1>Stall Check</h1>
+    <p class="lede">A coding agent sometimes ends its turn with a sentence like “next I’ll update the tests” and no tool call. The default loop treats that as the final answer and exits mid-task. This page replays 24 such moments under three exit policies and scores what each one costs.</p>
+  </div>
+  <nav class="masthead-links" aria-label="Project links">
+    <a href="https://github.com/Siddharth-14/stall-check">Source on GitHub</a>
+    <a href="https://forum.langchain.com/t/reactagent-loop-exits-prematurely-when-llm-returns-text-only-message-with-empty-tool-calls-mid-task/4608">Forum thread that prompted it</a>
+  </nav>
+</header>
+
+<main>
+  <section class="picker" aria-labelledby="picker-h">
+    <h2 id="picker-h" class="visually-hidden">Pick a trace</h2>
+    <div id="picker"></div>
+    <p class="picker-key"><span class="dot dot-stalled"></span> labelled stalled <span class="dot dot-done"></span> labelled done <span class="relabel-mark">*</span> relabelled by you</p>
+  </section>
+
+  <section class="trace" id="trace" aria-live="polite"></section>
+
+  <section class="eval" aria-labelledby="eval-h">
+    <div class="eval-head">
+      <h2 id="eval-h">Eval across all 24 traces</h2>
+      <p id="relabel-status" class="relabel-status"></p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Eval table, scrolls sideways on small screens">
+      <table id="eval-table" aria-describedby="eval-caption"></table>
+    </div>
+    <p class="eval-caption" id="eval-caption"></p>
+    <dl class="defs" id="defs"></dl>
+  </section>
+</main>
+
+<footer class="foot">
+  <h2>What this is not</h2>
+  <ul>
+    <li>Not a benchmark. The traces, the labels and everything the model “does” after the text-only turn are written by hand to show trade-offs, not to measure a model.</li>
+    <li>Every trace ends on a text-only turn by construction, so stall rates here are conditional on that turn happening. They are not production rates.</li>
+    <li>Forced tool choice is shown for reference but not scored. Some providers reject it when extended thinking is on.</li>
+  </ul>
+  <p>Built for $0: static files, no backend, no API keys. <a href="https://github.com/Siddharth-14/stall-check">Read the README</a>.</p>
+</footer>
+
+<noscript><p class="banner">This page needs JavaScript to replay the traces. The raw data is in <a href="data/traces.json">traces.json</a> and <a href="data/results.json">results.json</a>.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
