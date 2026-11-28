@@ -1,6 +1,6 @@
 # Stall Check
 
-**Live demo:** LIVE_URL
+**Live demo:** https://stall-check.netlify.app
 
 A static demo that replays 24 synthetic coding-agent traces under three exit policies and scores them. **Synthetic traces, scripted behaviour, labels by the author.** No model runs anywhere in this project.
 
@@ -63,7 +63,7 @@ The next step in a real setting matches the thread's own suggestion: take 20-30 
 
 - Python 3 standard library generates the data. Plain HTML, CSS and vanilla JS (ES modules) render it, with no build step, no backend and no API keys.
 - Fonts (Schibsted Grotesk, JetBrains Mono; SIL OFL) are self-hosted in `site/fonts/`.
-- Hosted on the Vercel Hobby plan ($0/month, no card).
+- Hosted on the Netlify free plan ($0, no card), publishing `site/` as-is (`netlify.toml`). The plan named Vercel Hobby; that login was tied to an email the author no longer has, so the demo moved to Netlify.
 
 ```sh
 python3 sim/build.py                       # writes site/data/traces.json, results.json
