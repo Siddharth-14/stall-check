@@ -28,7 +28,7 @@ The page:
 - has an eval table with stall rate, false-continue rate, extra model calls per run and regret, each split by clean vs tool-error
 - flags nudge regret: a policy made the agent do tool work on a run that was already done, or made an unrequested change
 - has a relabel toggle on every trace that rescores everything in the browser
-- loads only its own static JSON, enforced by a Content-Security-Policy of `default-src 'self'`
+- loads only its own static files, enforced by a Content-Security-Policy of `default-src 'self'`. Inline script and style are allowed only so Netlify's required free-tier badge can render; it makes no requests off the site.
 
 ### Results with author labels (synthetic)
 
